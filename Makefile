@@ -18,29 +18,43 @@ DATABASE_URL ?= postgres://soroforge:soroforge@localhost:5432/soroforge?sslmode=
 .DEFAULT_GOAL := help
 
 .PHONY: help
-help: ## Show this help
-	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
-		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
+## Show this help
+help:
+	@awk ' \
+		/^## / { desc = substr($$0, 4); next } \
+		/^[a-zA-Z0-9_-]+:/ { \
+			name = substr($$0, 1, index($$0, ":") - 1); \
+			if (match($$0, /## /)) { \
+				printf "  \033[36m%-18s\033[0m %s\n", name, substr($$0, RSTART + 3); \
+				desc = ""; \
+				next; \
+			} \
+			if (desc != "") { printf "  \033[36m%-18s\033[0m %s\n", name, desc } \
+			desc = ""; \
+			next \
+		} \
+		{ desc = "" } \
+	' $(MAKEFILE_LIST)
 
 . PHONY: build
 ## Build the binary into bin/
-build: ## Build the binary into bin/
+build:
 	@mkdir -p $(BIN_DIR)
 	go build -trimpath -ldflags "$(LDFLAGS)" -o $(BIN_DIR)/$(BINARY) $(CMD)
 
 .PHONY: install
 ## Install the binary into GOPATH/bin
-install: ## Install the binary into GOPATH/bin
+install:
 	go install -trimpath -ldflags "$(LDFLAGS)" $(CMD)
 
 .PHONY: test
 ## Run all tests (no network or database required)
-test: ## Run all tests (no network or database required)
+test:
 	go test ./...
 
 .PHONY: test-race
 ## Run tests with the race detector
-test-race: ## Run tests with the race detector
+test-race:
 	go test -race ./...
 
 .PHONY: cover
