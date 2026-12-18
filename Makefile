@@ -23,19 +23,23 @@ help: ## Show this help
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 . PHONY: build
+## Build the binary into bin/
 build: ## Build the binary into bin/
 	@mkdir -p $(BIN_DIR)
 	go build -trimpath -ldflags "$(LDFLAGS)" -o $(BIN_DIR)/$(BINARY) $(CMD)
 
 .PHONY: install
+## Install the binary into GOPATH/bin
 install: ## Install the binary into GOPATH/bin
 	go install -trimpath -ldflags "$(LDFLAGS)" $(CMD)
 
 .PHONY: test
+## Run all tests (no network or database required)
 test: ## Run all tests (no network or database required)
 	go test ./...
 
 .PHONY: test-race
+## Run tests with the race detector
 test-race: ## Run tests with the race detector
 	go test -race ./...
 
